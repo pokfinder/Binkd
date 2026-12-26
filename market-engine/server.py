@@ -31,4 +31,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("Helius RPC startup status:", rpc_health(os.environ.get("HELIUS_API_KEY")), flush=True)
+    import asyncio
+    from stream_probe import probe
+    print("Helius WebSocket probe:", asyncio.run(probe(os.environ.get("HELIUS_API_KEY"))), flush=True)
     ThreadingHTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
