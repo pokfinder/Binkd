@@ -32,7 +32,7 @@ Worker implements formulas and tests; Manager reviews evidence; Head withholds r
 
 ## Product direction: interactive market arcade (founder feedback, 2026-12-26)
 
-Real market exploration and interactive practice are the core experience, not casino-style presentation. Preserve the approved V10 development-preview curves, palette, controls, combo recognition and optional confirmation audio. Avoid jackpot framing, artificial volatility and compulsive engagement mechanics.
+Real market exploration and interactive practice are the core experience, not casino-style presentation. Preserve the approved V11.5 development-preview curves, palette, controls, combo recognition and optional confirmation audio. Avoid jackpot framing, artificial volatility and compulsive engagement mechanics.
 
 ### Market expansion acceptance criteria
 
@@ -42,4 +42,14 @@ Real market exploration and interactive practice are the core experience, not ca
 - [ ] Shared practice interaction engine across supported markets; optional audio, clear price bands, market context and non-monetary skill feedback.
 - [ ] Founder review of arcade presentation and full Safari gameplay before advancement.
 
-Real market data does not by itself change the legal classification of paid prediction mechanics. Real-money features remain locked pending legal review, data rights, security, settlement accuracy and economic validation. No paid services without approval. Current V10 preview is founder-approved visually and audio was confirmed on iPhone; full integration and payout validation remain pending. Main gameplay code is not promoted by this documentation update.
+Real market data does not by itself change the legal classification of paid prediction mechanics. Real-money features remain locked pending legal review, data rights, security, settlement accuracy and economic validation. No paid services without approval. V11.5 is founder-approved as the core gameplay baseline; audio was previously confirmed on iPhone. Full integration and payout validation remain pending. Main gameplay code is not promoted by this documentation update.
+
+## V11.5 founder acceptance (2026-12-26)
+
+- [x] Core practice arcade gameplay approved by founder: centered chart, smooth curves, target grid, same-row combos, optional sound and on-chart result notices.
+- [x] Freeze V11.5 as visual and interaction baseline; preserve in subsequent development.
+- [ ] Complete genuine live Solana memecoin rooms; snapshot previews are read-only, not live gameplay.
+- [ ] Integrate authorized real stock data.
+- [ ] Complete feed reliability, settlement boundary, combo integration, mobile accessibility and economic validation.
+
+Build 001.3 remains in progress. V11.5 approval is gameplay acceptance, not independent verification of every settlement path or financial readiness. No production promotion or real-money authorization. Baseline gameplay commit: 87bd2c47d65fef900cb19f04cec1297960fde20c.
