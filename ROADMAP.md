@@ -22,10 +22,24 @@ Founder-approved direction, 2026-12-26. Practice only; no real-money authorizati
 - [ ] Validate historical hit probabilities, correlated outcomes and payout exposure.
 - [ ] Founder approval before advancing.
 
-### Same-row combo (approved design, not implemented)
+### Same-row combo (approved design; development preview implementation, integration validation pending)
 
 A selected target wins once when the defined gameplay path crosses its price band during its five-second window. Consecutive selected winning boxes in adjacent windows at the identical immutable price band increment combo n = 1, 2, 3, 4 and beyond. A missed or skipped window breaks the chain. Net profit for hit n is S * M * n; gross return is S + S * M * n. For equal stakes S and base profit multipliers M, cumulative net profit is S * M * n * (n+1) / 2.
 
 Test exact boundaries, duplicate settlement, skipped/missed windows, row changes, market switches, feed interruption/refunds, and multiple hits. No fabricated price movement. The 97% theoretical return and 3% house-edge targets are unverified with combos; model correlated probabilities and maximum liability, reserve requirements and finite exposure controls before any real-money consideration. No paid services or real-money execution without explicit approval.
 
 Worker implements formulas and tests; Manager reviews evidence; Head withholds release for unresolved defects; Founder approves advancement. These are review roles.
+
+## Product direction: interactive market arcade (founder feedback, 2026-12-26)
+
+Real market exploration and interactive practice are the core experience, not casino-style presentation. Preserve the approved V10 development-preview curves, palette, controls, combo recognition and optional confirmation audio. Avoid jackpot framing, artificial volatility and compulsive engagement mechanics.
+
+### Market expansion acceptance criteria
+
+- [ ] Live SOL, BTC and ETH: verify feed freshness, timing, reconnect behavior and transparent settlement.
+- [ ] Custom memecoin rooms: contract address discovery, verified token identity, live trade/quote feed, explicit liquidity and stale-data handling; never present simulated movement as live.
+- [ ] Real stock rooms: authorized data source, market sessions, halts, delayed-data labels and closed-market behavior. No synthetic price changes presented as actual prices.
+- [ ] Shared practice interaction engine across supported markets; optional audio, clear price bands, market context and non-monetary skill feedback.
+- [ ] Founder review of arcade presentation and full Safari gameplay before advancement.
+
+Real market data does not by itself change the legal classification of paid prediction mechanics. Real-money features remain locked pending legal review, data rights, security, settlement accuracy and economic validation. No paid services without approval. Current V10 preview is founder-approved visually and audio was confirmed on iPhone; full integration and payout validation remain pending. Main gameplay code is not promoted by this documentation update.
