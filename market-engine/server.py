@@ -72,7 +72,9 @@ async def collect():
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/research/status":
+        from urllib.parse import urlsplit
+        path = urlsplit(self.path).path.rstrip('/') or '/'
+        if path == "/research/status":
             with lock:
                 payload={"feed":dict(feed),"counts":{k:len(v) for k,v in observations.items()},"latest":{k:v[-1] if v else None for k,v in observations.items()},"storage":"volatile","method":"receipt-time midpoint samples"}
             body=json.dumps(payload).encode()
@@ -82,7 +84,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if self.path != "/healthz":
+        if path != "/healthz":
             self.send_error(404)
             return
         body = json.dumps({"service":"binkd-market-engine","status":"ready","key_configured":bool(os.environ.get("HELIUS_API_KEY")),"stream":"not_enabled"}).encode()
