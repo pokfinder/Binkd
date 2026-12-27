@@ -29,6 +29,37 @@ observations = {symbol: deque(maxlen=86400) for symbol in symbols}
 lock = threading.Lock()
 feed = {"status":"connecting","last_message":0}
 
+import uuid
+pending = deque(maxlen=18000)
+storage = {"status":"waiting","saved_this_run":0,"dropped":0,"last_saved":None}
+def persist():
+    url=os.environ.get("SUPABASE_URL","").rstrip("/")
+    key=os.environ.get("SUPABASE_SECRET_KEY","")
+    if not url.startswith("https://") or not key:
+        with lock:
+            storage["status"]="configuration_required"
+        return
+    batch=None
+    while True:
+        time.sleep(30)
+        if batch is None:
+            with lock:
+                if not pending: continue
+                rows=[pending.popleft() for _ in range(min(900,len(pending)))]
+            batch={"batch_id":str(uuid.uuid4()),"sample_count":len(rows),"samples":rows}
+        try:
+            req=urllib.request.Request(url+"/rest/v1/research_batches?on_conflict=batch_id",data=json.dumps(batch,separators=(",",":")).encode(),headers={"apikey":key,"Content-Type":"application/json","Prefer":"resolution=ignore-duplicates,return=minimal"},method="POST")
+            with urllib.request.urlopen(req,timeout=10) as response:
+                if not 200<=response.status<300: raise RuntimeError("write failed")
+            with lock:
+                storage.update(status="connected",saved_this_run=storage["saved_this_run"]+batch["sample_count"],last_saved=time.time())
+            print("Research batch saved:",batch["sample_count"],flush=True)
+            batch=None
+        except Exception as exc:
+            with lock:
+                storage["status"]="retrying"
+            print("Research storage retry:",type(exc).__name__,getattr(exc,"code",""),flush=True)
+
 async def collect():
     while True:
         try:
@@ -63,6 +94,8 @@ async def collect():
                         with lock:
                             for symbol,(price,t) in latest.items():
                                 observations[symbol].append((now,price,t))
+                                if len(pending)==pending.maxlen: storage["dropped"]+=1
+                                pending.append([symbol,now,price,t])
                         deadline=time.monotonic()+1
         except Exception as exc:
             with lock:
@@ -76,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path.rstrip('/') or '/'
         if path == "/research/status":
             with lock:
-                payload={"feed":dict(feed),"counts":{k:len(v) for k,v in observations.items()},"latest":{k:v[-1] if v else None for k,v in observations.items()},"storage":"volatile","method":"receipt-time midpoint samples"}
+                payload={"feed":dict(feed),"counts":{k:len(v) for k,v in observations.items()},"latest":{k:v[-1] if v else None for k,v in observations.items()},"storage":dict(storage),"pending":len(pending),"method":"receipt-time midpoint samples"}
             body=json.dumps(payload).encode()
             self.send_response(200)
             self.send_header("Content-Type","application/json")
@@ -96,5 +129,6 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 if __name__ == "__main__":
+    threading.Thread(target=persist,daemon=True).start()
     threading.Thread(target=lambda: asyncio.run(collect()),daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
