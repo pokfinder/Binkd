@@ -18,12 +18,14 @@ def evaluate(batches):
         samples=sorted(points.items())
         if len(samples)<2: continue
         split=samples[0][0]+.7*(samples[-1][0]-samples[0][0])
+        step=samples[0][1]*{"SOL/USD":.00012,"BTC/USD":.00004875,"ETH/USD":.0000825}[symbol]
         bins=defaultdict(lambda:[0,0,0,0,0,0])
-        # Non-overlapping five-second windows, fixed relative bands for baseline only.
+        # Non-overlapping five-second windows, asset-specific grid; session anchor approximated by first sample.
         i=0
         while i<len(samples)-1:
             t,p=samples[i]
-            end=t+5
+            start=(math.floor((t+1)/5)+1)*5
+            end=start+5
             j=i+1
             while j<len(samples) and samples[j][0]<end: j+=1
             if j==len(samples): break
@@ -31,10 +33,9 @@ def evaluate(batches):
                 i=j
                 continue
             offset=0 if end<=split else 3
-            for bp in (-20,-10,-5,5,10,20):
-                center=p*(1+bp/10000)
-                half=p*2/10000
-                result=replay(samples[i:j+1],[(t,end,center-half,center+half)])[0]
+            for bp in range(-6,7):
+                row=math.floor(p/step)+bp
+                result=replay(samples[i:j+1],[(start,end,row*step,(row+1)*step)])[0]
                 bins[bp][offset+{"hit":0,"miss":1,"void":2}[result]]+=1
             i=j
         output[symbol]={}
